@@ -478,7 +478,7 @@ $('tbody').addEventListener('click', async (ev) => {
 });
 
 // 初始化
-$('url').value = localStorage.getItem('lic_url') || '';
+$('url').value = localStorage.getItem('lic_url') || 'https://1306881373-cbqwveoqb5.ap-guangzhou.tencentscf.com/functions/v1/license';
 $('pwd').value = sessionStorage.getItem('lic_pwd') || '';
 if ($('url').value && $('pwd').value) $('btnLogin').click();
 </script>

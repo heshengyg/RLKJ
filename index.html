@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>日历控件 · 授权后台</title>
+<title>授权后台 · 日历控件 / 常用语</title>
 <style>
   :root{
     --ink:#111827; --sub:#6b7280; --line:#e6e8ec; --blue:#2563eb; --blue-d:#1d4ed8;
-    --bg:#f5f7fa; --card:#fff; --warn:#b42318; --ok:#0f7b3f;
+    --card:#fff; --warn:#b42318; --ok:#0f7b3f;
+    --cy:#0b63c5; --rl:#5b46c9;
   }
   *{box-sizing:border-box}
   body{
@@ -17,7 +18,6 @@
   }
   .wrap{max-width:1180px;margin:0 auto;padding:26px 20px 70px}
 
-  /* 标题区 */
   .head{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
   .head .bar{width:4px;height:30px;background:linear-gradient(180deg,var(--blue),#60a5fa);border-radius:2px}
   .head h1{font-size:21px;font-weight:700;margin:0;letter-spacing:.3px}
@@ -25,13 +25,12 @@
   .badge{margin-left:auto;font-size:12px;padding:4px 12px;border-radius:999px;background:#f1f2f4;color:var(--sub);border:1px solid var(--line)}
   .badge.on{background:#e9f7ef;color:var(--ok);border-color:#c9e9d6}
 
-  /* 卡片 */
   .card{
     background:var(--card);border:1px solid var(--line);border-radius:12px;
     padding:18px 20px;margin-bottom:16px;
     box-shadow:0 1px 3px rgba(16,24,40,.04),0 1px 2px rgba(16,24,40,.03);
   }
-  .card-title{display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:700;margin-bottom:6px}
+  .card-title{display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:700;margin-bottom:6px;flex-wrap:wrap}
   .card-title span.dot{width:7px;height:7px;border-radius:50%;background:var(--blue);display:inline-block}
 
   label{display:block;font-size:12px;color:var(--sub);margin:10px 0 5px;letter-spacing:.2px}
@@ -59,25 +58,50 @@
   .types button{padding:8px 15px;border-radius:8px}
   .types button:hover:not(:disabled){border-color:var(--blue);color:var(--blue)}
 
-  /* 搜索条 */
+  .prods{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+  .prods button{padding:8px 16px;border-radius:8px}
+  .prods button.on{border-color:var(--blue);background:#eff6ff;color:var(--blue);font-weight:700}
+
+  /* 产品页签 */
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}
+  .tabs button{
+    padding:9px 18px;border-radius:9px;font-weight:700;font-size:13.5px;
+    display:inline-flex;align-items:center;gap:8px;
+  }
+  .tabs button .n{
+    font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px;background:#eef0f4;color:#5b6472;
+  }
+  .tabs button[data-tab=""].on{border-color:var(--blue);background:#eff6ff;color:var(--blue)}
+  .tabs button[data-tab="cy"].on{border-color:#bcdcfb;background:#eff7ff;color:var(--cy)}
+  .tabs button[data-tab="rl"].on{border-color:#d7cefb;background:#f6f3ff;color:var(--rl)}
+  .tabs button[data-tab="none"].on{border-color:#d5dae2;background:#f5f6f8;color:#3f4855}
+  .tabs button[data-tab="cy"].on .n{background:#d8ecff;color:var(--cy)}
+  .tabs button[data-tab="rl"].on .n{background:#e4dcff;color:var(--rl)}
+
   .searchbar{
     display:flex;gap:10px;align-items:center;flex-wrap:wrap;
     margin:14px 0 12px;padding:12px;background:#fafbfd;border:1px solid var(--line);border-radius:10px;
   }
-  .searchbar input[type=text]{flex:1 1 300px;min-width:220px}
+  .searchbar input[type=text]{flex:1 1 260px;min-width:200px}
   .searchbar select{flex:0 0 132px;width:auto}
   .searchbar button{flex:0 0 auto}
 
-  /* 表格 */
-  .scroll{overflow:auto;max-height:56vh;border:1px solid var(--line);border-radius:10px;background:#fff}
-  table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
-  th,td{padding:10px 10px;text-align:left;white-space:nowrap;border-bottom:1px solid #f0f2f5}
+  .bulkbar{
+    display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+    margin:0 0 12px;padding:10px 12px;background:#fbfcfe;border:1px dashed #cdd5df;border-radius:10px;
+    font-size:12.5px;color:var(--sub);
+  }
+  .bulkbar select{flex:0 0 132px;width:auto}
+
+  .scroll{overflow:auto;max-height:62vh;border:1px solid var(--line);border-radius:10px;background:#fff}
+  table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;table-layout:fixed}
+  th,td{padding:10px 10px;text-align:left;white-space:nowrap;border-bottom:1px solid #f0f2f5;overflow:hidden;text-overflow:ellipsis}
+  td.dt{font-size:12px;color:#374151;letter-spacing:0;padding-left:8px;padding-right:8px}
   th{
     color:var(--sub);font-weight:600;font-size:12px;background:#fafbfd;
-    position:sticky;top:0;z-index:2;border-bottom:1px solid var(--line);
+    position:sticky;top:0;z-index:3;border-bottom:1px solid var(--line);
   }
   tbody tr:hover td{background:#f8fbff}
-  tbody tr:last-child td{border-bottom:none}
   .code{font-family:Consolas,"Courier New",monospace;font-size:13.5px;letter-spacing:.6px;color:#0f172a}
   .tag{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600}
   .tag::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.85}
@@ -87,7 +111,27 @@
   .tag.p{background:#eef2ff;color:#3844c4}
   .tag.p::before{display:none}
   td.ops{display:flex;gap:6px}
-  tr.hit td{background:#fffdf0}
+
+  /* 分组标题行 */
+  tr.grouphead td{
+    position:sticky;top:35px;z-index:2;
+    padding:9px 12px;font-size:13px;font-weight:700;
+    background:#f4f6fa;color:#3f4855;border-top:2px solid #e6e9ef;
+  }
+  tr.grouphead.cy td{background:#eef7ff;color:var(--cy);border-top-color:#cfe6fc}
+  tr.grouphead.rl td{background:#f6f3ff;color:var(--rl);border-top-color:#ddd5fb}
+  tr.grouphead.none td{background:#fafbfc;color:#5b6472;border-top-color:#e6e8ec}
+  tr.grouphead .gbtn{margin-left:8px}
+  tr.grouphead .gnote{font-weight:400;font-size:12px;color:#8a93a0;margin-left:8px}
+
+  select.minisel{
+    width:auto;padding:3px 8px;font-size:12px;border-radius:6px;color:var(--ink);
+    border:1px solid var(--line);background:#fff;cursor:pointer;
+  }
+  select.minisel.empty{color:#9aa4af}
+  select.minisel.cy{color:var(--cy);border-color:#cfe4fa;background:#f6fbff}
+  select.minisel.rl{color:var(--rl);border-color:#ded8fb;background:#faf8ff}
+  select.minisel.test{color:#8a93a0;border-color:#e2e5ea;background:#fafbfc}
 
   .msg{margin-top:10px;font-size:12.5px;color:var(--sub);min-height:18px}
   .msg.err{color:var(--warn)}
@@ -95,18 +139,7 @@
   .hint{font-size:12px;color:var(--sub);margin-top:8px;line-height:1.6}
   .out{font-family:Consolas,monospace;font-size:18px;letter-spacing:1px;color:#0a7d4f;word-break:break-all}
   .outbox{margin-top:12px;padding:14px;border:1px dashed #cdd5df;border-radius:10px;display:none;background:#fbfdfc}
-
-  /* 分页 */
-  .pager{
-    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
-    margin-top:14px;padding-top:14px;border-top:1px solid var(--line);
-  }
-  .pager .lgroup,.pager .rgroup{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--sub)}
-  .pager .mgroup{display:flex;align-items:center;gap:6px;margin:0 auto}
-  .pager select{width:auto;padding:6px 10px;border-radius:7px;font-size:12.5px}
-  .pager button{padding:6px 12px;font-size:12.5px;border-radius:7px}
-  .pager .pageinfo{font-size:12.5px;color:var(--ink);padding:0 6px;white-space:nowrap;font-weight:600}
-  .pager input.jump{width:56px;padding:5px 8px;text-align:center;border-radius:7px;font-size:12.5px}
+  .empty{padding:22px;text-align:center;color:#9aa4af}
 </style>
 </head>
 <body>
@@ -114,13 +147,13 @@
   <div class="head">
     <div class="bar"></div>
     <div>
-      <h1>日历控件 · 授权后台</h1>
-      <div class="sub">一个激活码只能被核销一次 · 不采集客户硬件信息</div>
+      <h1>授权后台 · 日历控件 / 常用语</h1>
+      <div class="sub">两个产品共用一个码池 · 列表按产品分区显示，一眼分清</div>
     </div>
     <div class="badge" id="badge">未连接</div>
   </div>
 
-  <!-- 连接设置 -->
+  <!-- 连接 -->
   <div class="card">
     <div class="card-title"><span class="dot"></span>连接服务器</div>
     <div class="row">
@@ -134,13 +167,29 @@
       </div>
       <div class="fixed"><button class="primary" id="btnLogin">连接</button></div>
     </div>
-    <div class="hint">地址在 Supabase 控制台 Edge Functions 里能看到，形如 https://<i>项目ID</i>.supabase.co/functions/v1/license</div>
+    <div class="hint">地址填到 <i>/license</i> 为止，不需要带 <i>/admin</i>。地址和口令只存在本机浏览器。</div>
     <div class="msg" id="msgLogin"></div>
   </div>
 
   <!-- 生成 -->
   <div class="card" id="panelGen" hidden>
     <div class="card-title"><span class="dot"></span>生成激活码</div>
+
+    <div class="row" style="margin-top:2px">
+      <div class="fixed" style="flex:0 0 250px">
+        <label style="margin-top:0">这批码属于哪个产品</label>
+        <div class="prods" id="genProds">
+          <button data-prod="cy" class="on">常用语</button>
+          <button data-prod="rl">日历控件</button>
+        </div>
+      </div>
+      <div class="fixed" style="flex:1 1 340px">
+        <div class="hint" style="margin:6px 0 0">
+          生成后会立刻记到对应产品名下。码的格式和核销方式完全不变，不影响日历控件的老客户。
+        </div>
+      </div>
+    </div>
+
     <div class="types">
       <button data-type="1">2 分钟</button>
       <button data-type="2">10 分钟</button>
@@ -168,9 +217,18 @@
 
   <!-- 列表 -->
   <div class="card" id="panelList" hidden>
-    <div class="card-title" style="margin-bottom:2px"><span class="dot"></span>激活码列表<span class="hint" id="stat" style="margin:0 0 0 auto;font-weight:400"></span></div>
+    <div class="card-title" style="margin-bottom:2px">
+      <span class="dot"></span>激活码列表
+      <span class="hint" id="stat" style="margin:0 0 0 auto;font-weight:400"></span>
+    </div>
 
-    <!-- 搜索条 -->
+    <div class="tabs" id="tabs">
+      <button data-tab="" class="on">全部<span class="n" id="nAll">0</span></button>
+      <button data-tab="cy">常用语<span class="n" id="nCy">0</span></button>
+      <button data-tab="rl">日历控件<span class="n" id="nRl">0</span></button>
+      <button data-tab="none">未标注<span class="n" id="nNone">0</span></button>
+    </div>
+
     <div class="searchbar">
       <input id="q" type="text" placeholder="输入激活码或安装ID，可只输前几位，边打边筛">
       <select id="fstatus">
@@ -182,39 +240,27 @@
       <button id="btnClearq" class="danger">清除搜索</button>
     </div>
 
+    <div class="bulkbar">
+      <span>产品归属：页面内置 <b id="mapBuiltin">0</b> 条，手动调整 <b id="mapCount">0</b> 条：</span>
+      <span>把未标注的码统一标为</span>
+      <select id="bulkProd">
+        <option value="cy">常用语</option>
+        <option value="rl">日历控件</option>
+      </select>
+      <button class="mini" id="btnBulkMark">标注</button>
+      <button class="mini" id="btnExportMap">导出备份</button>
+      <button class="mini" id="btnImportMap">导入备份</button>
+      <input type="file" id="fileMap" accept=".json,application/json" hidden>
+    </div>
+
     <div class="scroll">
       <table>
         <thead><tr>
-          <th>激活码</th><th>时长</th><th>状态</th><th>激活时间</th><th>到期</th><th>安装ID</th><th>操作</th>
+          <th style="width:150px">激活码</th><th style="width:112px">产品</th><th style="width:90px">时长</th><th style="width:72px">状态</th>
+          <th style="width:126px">创建时间</th><th style="width:126px">激活时间</th><th style="width:130px">到期</th><th>安装ID</th><th style="width:166px">操作</th>
         </tr></thead>
-        <tbody id="tbody"><tr><td colspan="7" style="color:#9aa4af;text-align:center;padding:26px">还没有数据</td></tr></tbody>
+        <tbody id="tbody"><tr><td colspan="9" class="empty">还没有数据</td></tr></tbody>
       </table>
-    </div>
-
-    <!-- 分页条 -->
-    <div class="pager" id="pager" hidden>
-      <div class="lgroup">
-        <span>每页</span>
-        <select id="pageSize">
-          <option value="10">10</option>
-          <option value="20" selected>20</option>
-          <option value="50">50</option>
-          <option value="100">100</option>
-          <option value="500">全部</option>
-        </select>
-        <span>条</span>
-      </div>
-      <div class="mgroup">
-        <button id="pFirst">首页</button>
-        <button id="pPrev">上一页</button>
-        <span class="pageinfo" id="pageInfo">第 1 / 1 页</span>
-        <button id="pNext">下一页</button>
-        <button id="pLast">末页</button>
-        <span class="lgroup" style="margin-left:10px">跳到
-          <input class="jump" id="pJump" type="number" min="1" value="1"> 页
-        </span>
-      </div>
-      <div class="rgroup"><span id="rangeInfo"></span></div>
     </div>
 
     <div class="msg" id="msgList"></div>
@@ -225,10 +271,52 @@
 const $ = (id) => document.getElementById(id);
 let cfg = { url: '', pwd: '' };
 let lastCodes = [];
-let allRows = [];      // 服务器返回的全部行
-let page = 1;          // 当前页
-let pageSize = 20;     // 每页条数
+let allRows = [];
+let genProd = 'cy';
+let tab = '';
 
+// ---------- 产品对照表 ----------
+const MAP_KEY = 'lic_product_map';
+const PROD_NAME = { cy: '常用语', rl: '日历控件', test: '测试码' };
+
+// 内置默认归属：老码全部归日历控件，本机常用语码归常用语，测试残留单列
+const DEFAULT_MAP = {
+  'RDCDP0JTH18SK3F': 'rl', 'FWYXD07R348ZZX3': 'rl', 'B28W70KRNY3CSG5': 'rl',
+  'T0UYQ07A3Q107WH': 'rl', '1E9GW0212246CQQ': 'rl', 'PHN6E0B2KX4K6A3': 'rl',
+  'PEK4M03KAC4ZZXX': 'rl', 'S0MDE06S088ZZXY': 'rl', 'J1NWE0K0K686CPJ': 'rl',
+  'BVGX60HHE98CSG6': 'rl',
+  'G62D30GEF58SK4G': 'cy',
+  'ZMQPF01KN31SK40': 'test', '4EGZE0X3AP8K692': 'test', 'YA59J0AR0Q86CQ6': 'test',
+  '514WS0XZ1J8K696': 'test', 'TSB4Q0B8WP8SK3D': 'test', 'N6V370NCPC8CSGG': 'test',
+  'P62VR09WXZ8CSFT': 'test', 'A490A0G43S8SK4C': 'test', 'K3SE90HGPD86CPS': 'test',
+  '84N730891616CR9': 'test'
+};
+
+let prodMap = {};
+
+function loadMap() {
+  try { prodMap = JSON.parse(localStorage.getItem(MAP_KEY) || '{}') || {}; }
+  catch (e) { prodMap = {}; }
+  if (typeof prodMap !== 'object' || Array.isArray(prodMap)) prodMap = {};
+  updateMapCount();
+}
+function saveMap() {
+  try { localStorage.setItem(MAP_KEY, JSON.stringify(prodMap)); } catch (e) {}
+  updateMapCount();
+}
+function updateMapCount() {
+  const el = $('mapCount');
+  if (el) el.textContent = Object.keys(prodMap).length;
+  const bi = $('mapBuiltin');
+  if (bi) bi.textContent = Object.keys(DEFAULT_MAP).length;
+}
+function prodOf(code) {
+  let p = prodMap[code];
+  if (p === undefined || p === null || p === '') p = DEFAULT_MAP[code];
+  return (p === 'cy' || p === 'rl' || p === 'test') ? p : '';
+}
+
+// ---------- 通用 ----------
 function setMsg(id, text, isErr, isOk) {
   const el = $(id);
   el.textContent = text || '';
@@ -242,7 +330,7 @@ async function api(op, extra) {
   try {
     res = await fetch(cfg.url.replace(/\/+$/, '') + '/admin', {
       method: 'POST',
-      headers: { 'content-type': 'text/plain;charset=UTF-8' },  // 简单请求，不触发跨域预检
+      headers: { 'content-type': 'text/plain;charset=UTF-8' },
       body: JSON.stringify(body),
     });
   } catch (e) {
@@ -254,7 +342,6 @@ async function api(op, extra) {
   return data;
 }
 
-// 连接
 $('btnLogin').onclick = async () => {
   cfg.url = $('url').value.trim();
   cfg.pwd = $('pwd').value.trim();
@@ -276,18 +363,28 @@ $('btnLogin').onclick = async () => {
   }
 };
 
-// 生成
+// ---------- 生成 ----------
+$('genProds').addEventListener('click', (ev) => {
+  const b = ev.target.closest('button[data-prod]');
+  if (!b) return;
+  genProd = b.dataset.prod;
+  document.querySelectorAll('#genProds button').forEach((x) => x.classList.toggle('on', x === b));
+  localStorage.setItem('lic_gen_prod', genProd);
+});
+
 document.querySelectorAll('.types button').forEach((btn) => {
   btn.onclick = async () => {
     const type = btn.dataset.type;
     const count = Math.max(1, Math.min(50, Number($('count').value) || 1));
     setMsg('msgGen', '生成中…');
     try {
-      const r = await api('gen', { type: Number(type), count });
+      const r = await api('gen', { type: Number(type), count: count });
       lastCodes = r.list || [];
+      lastCodes.forEach((c) => { prodMap[c] = genProd; });
+      saveMap();
       $('outbox').style.display = 'block';
       $('outCodes').textContent = lastCodes.join('   ');
-      setMsg('msgGen', `已生成 ${lastCodes.length} 个（${r.period}）`, false, true);
+      setMsg('msgGen', '已生成 ' + lastCodes.length + ' 个（' + r.period + '，' + PROD_NAME[genProd] + '）', false, true);
       refresh();
     } catch (e) {
       setMsg('msgGen', e.message, true);
@@ -315,11 +412,21 @@ $('outCodes').onclick = () => {
   s.addRange(r);
 };
 
-// 列表
+// ---------- 列表 ----------
+// 后台日期形如「2026年12月9日 17:53」，转成时间戳才能正确比大小
+function timeOf(s) {
+  if (!s) return 0;
+  const m = String(s).match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})\D+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?/);
+  if (!m) return 0;
+  return new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0)).getTime();
+}
+
 async function refresh() {
   try {
     const r = await api('list', { limit: 500 });
-    allRows = r.rows || [];
+    allRows = (r.rows || []).slice();
+    // 创建时间倒序：最新建的排最上面
+    allRows.sort((a, b) => timeOf(b.created_at) - timeOf(a.created_at));
     render();
     setMsg('msgList', '');
   } catch (e) {
@@ -331,7 +438,6 @@ function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 }
 
-// 搜索：激活码 / 安装ID 子串匹配，不区分大小写
 function filterRows() {
   const q = ($('q').value || '').trim().toUpperCase();
   const st = $('fstatus').value;
@@ -340,144 +446,268 @@ function filterRows() {
       const hay = ((r.code || '') + ' ' + (r.install_id || '')).toUpperCase();
       if (hay.indexOf(q) < 0) return false;
     }
-    if (st === 'unused') return !r.used && !r.revoked;
-    if (st === 'used') return r.used && !r.revoked;
-    if (st === 'revoked') return r.revoked;
+    if (st === 'unused') { if (!(r.used === false && r.revoked === false)) return false; }
+    else if (st === 'used') { if (!(r.used && !r.revoked)) return false; }
+    else if (st === 'revoked') { if (!r.revoked) return false; }
+
+    if (tab === 'none') { if (prodOf(r.code)) return false; }
+    else if (tab) { if (prodOf(r.code) !== tab) return false; }
     return true;
   });
 }
 
+// 「2026年12月5日 10:34」→「2026-12-05 10:34」，短一点，一列放得下
+function fmtDT(s) {
+  if (!s) return '—';
+  const m = String(s).match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})\D+(\d{1,2}):(\d{1,2})/);
+  if (!m) return s;
+  const p = (n) => String(n).padStart(2, '0');
+  return m[1] + '-' + p(m[2]) + '-' + p(m[3]) + ' ' + p(m[4]) + ':' + p(m[5]);
+}
+
+function rowHtml(r) {
+  const st = r.revoked
+    ? '<span class="tag r">已停用</span>'
+    : (r.used ? '<span class="tag u">已用</span>' : '<span class="tag n">未用</span>');
+  const perm = r.permanent ? ' <span class="tag p">永久</span>' : '';
+  // 永久码只显示一个「永久」标签，不再重复文字，列宽才放得下
+  const periodCell = r.permanent
+    ? '<span class="tag p">永久</span>'
+    : esc(r.period) + (r.legacy ? ' <span class="tag n">老码</span>' : '');
+  const iid = r.install_id ? r.install_id.slice(0, 8) + '…' : '';
+  const p = prodOf(r.code);
+  return '<tr>' +
+    '<td class="code">' + esc(r.code) + '</td>' +
+    '<td><select class="minisel ' + (p || 'empty') + '" data-prod-code="' + esc(r.code) + '">' +
+      '<option value=""' + (p ? '' : ' selected') + '>未标注</option>' +
+      '<option value="cy"' + (p === 'cy' ? ' selected' : '') + '>常用语</option>' +
+      '<option value="rl"' + (p === 'rl' ? ' selected' : '') + '>日历控件</option>' +
+      '<option value="test"' + (p === 'test' ? ' selected' : '') + '>测试码</option>' +
+    '</select></td>' +
+    '<td>' + periodCell + '</td>' +
+    '<td>' + st + '</td>' +
+    '<td class="dt" title="' + esc(r.created_at) + '">' + esc(fmtDT(r.created_at)) + '</td>' +
+    '<td class="dt" title="' + esc(r.used_at) + '">' + esc(fmtDT(r.used_at)) + '</td>' +
+    '<td class="dt" title="' + esc(r.expire_at) + '">' + esc(fmtDT(r.expire_at)) + '</td>' +
+    '<td title="' + esc(r.install_id) + '">' + esc(iid) + '</td>' +
+    '<td class="ops">' +
+      '<button class="mini" data-act="copy" data-code="' + esc(r.code) + '">复制</button>' +
+      '<button class="mini" data-act="revoke" data-code="' + esc(r.code) + '" data-on="' + (r.revoked ? '0' : '1') + '">' + (r.revoked ? '启用' : '停用') + '</button>' +
+      '<button class="mini danger" data-act="reset" data-code="' + esc(r.code) + '" title="清除绑定，客户可换机重新激活">解绑</button>' +
+    '</td>' +
+  '</tr>';
+}
+
+function groupHead(cls, title, list, extra) {
+  const n = list ? list.length : 0;
+  return '<tr class="grouphead ' + cls + '"><td colspan="9">' + title +
+    ' <span style="font-weight:400;color:#8a93a0">· ' + n + ' 条</span>' + (extra || '') + '</td></tr>';
+}
+
 function render() {
   const tb = $('tbody');
+  if (!allRows.length) {
+    tb.innerHTML = '<tr><td colspan="9" class="empty">还没有数据</td></tr>';
+    updateStats();
+    return;
+  }
+
   const rows = filterRows();
-  const total = allRows.length;
-  const usedCount = allRows.filter((r) => r.used && !r.revoked).length;
 
-  if (!total) {
-    tb.innerHTML = '<tr><td colspan="7" style="color:#9aa4af;text-align:center;padding:26px">还没有数据</td></tr>';
-    $('stat').textContent = '';
-    $('pager').hidden = true;
-    return;
-  }
-
-  $('stat').textContent = `共 ${total} 条，已用 ${usedCount} 条${rows.length !== total ? `，匹配 ${rows.length} 条` : ''}`;
-
-  // 无匹配
   if (!rows.length) {
-    tb.innerHTML = '<tr><td colspan="7" style="color:#9aa4af;text-align:center;padding:26px">没有匹配的激活码，换个关键词或清除搜索</td></tr>';
-    $('pager').hidden = true;
+    tb.innerHTML = '<tr><td colspan="9" class="empty">这一栏还没有激活码。换个页签或清除搜索看看。</td></tr>';
+    updateStats();
     return;
   }
 
-  $('pager').hidden = false;
+  let html = '';
+  if (tab) {
+    const titles = { cy: '常用语', rl: '日历控件', none: '未标注' };
+    html += groupHead(tab === 'none' ? '' : tab, titles[tab] || '', rows);
+    html += rows.map(rowHtml).join('');
+  } else {
+    let groups = [
+      { key: 'cy', cls: 'cy', title: '常用语' },
+      { key: 'rl', cls: 'rl', title: '日历控件' },
+      { key: '', cls: 'none', title: '未标注' },
+      { key: 'test', cls: 'none', title: '测试码（作废）' }
+    ];
+    groups = groups.map((g) => Object.assign({}, g, {
+      list: rows.filter((r) => prodOf(r.code) === g.key)
+    })).filter((g) => g.list.length);
 
-  // 分页
-  const pages = Math.max(1, Math.ceil(rows.length / pageSize));
-  if (page > pages) page = pages;
-  if (page < 1) page = 1;
-  const start = (page - 1) * pageSize;
-  const view = rows.slice(start, start + pageSize);
+    // 哪个产品最近有新码，就排在最上面；作废的测试码永远沉底
+    groups.sort((a, b) => {
+      if (a.key === 'test') return 1;
+      if (b.key === 'test') return -1;
+      return timeOf(b.list[0].created_at) - timeOf(a.list[0].created_at);
+    });
 
-  $('pageInfo').textContent = `第 ${page} / ${pages} 页`;
-  $('rangeInfo').textContent = `第 ${start + 1}-${start + view.length} 条，共 ${rows.length} 条`;
-  $('pFirst').disabled = page <= 1;
-  $('pPrev').disabled = page <= 1;
-  $('pNext').disabled = page >= pages;
-  $('pLast').disabled = page >= pages;
-  $('pJump').max = pages;
-  $('pJump').value = page;
-
-  tb.innerHTML = view.map((r) => {
-    const st = r.revoked
-      ? '<span class="tag r">已停用</span>'
-      : (r.used ? '<span class="tag u">已用</span>' : '<span class="tag n">未用</span>');
-    const perm = r.permanent ? ' <span class="tag p">永久</span>' : '';
-    const iid = r.install_id ? r.install_id.slice(0, 8) + '…' : '';
-    return `<tr${rows.length === 1 ? ' class="hit"' : ''}>
-      <td class="code">${esc(r.code)}</td>
-      <td>${esc(r.period)}${perm}${r.legacy ? ' <span class="tag n">老码</span>' : ''}</td>
-      <td>${st}</td>
-      <td>${esc(r.used_at || '—')}</td>
-      <td>${esc(r.expire_at || '—')}</td>
-      <td title="${esc(r.install_id)}">${esc(iid)}</td>
-      <td class="ops">
-        <button class="mini" data-act="copy" data-code="${esc(r.code)}">复制</button>
-        <button class="mini" data-act="revoke" data-code="${esc(r.code)}" data-on="${r.revoked ? '0' : '1'}">${r.revoked ? '启用' : '停用'}</button>
-        <button class="mini danger" data-act="reset" data-code="${esc(r.code)}">清除绑定</button>
-      </td>
-    </tr>`;
-  }).join('');
-
-  // 搜索精确命中一条且已使用时，给出下一步提示
-  if (rows.length === 1 && rows[0].used) {
-    setMsg('msgList', `已定位到 ${rows[0].code}，绑定的安装ID ${rows[0].install_id || '—'}。要给客户换电脑，点右侧『清除绑定』。`);
+    groups.forEach((g) => {
+      const list = g.list;
+      let extra = '';
+      if (g.key === '') {
+        extra = '<button class="mini gbtn" data-bulk="cy">全部标为常用语</button>' +
+                '<button class="mini gbtn" data-bulk="rl">全部标为日历控件</button>' +
+                '<span class="gnote">这些码还没归到产品，标一次以后就分开了</span>';
+      }
+      html += groupHead(g.cls, g.title, list, extra);
+      html += list.map(rowHtml).join('');
+    });
   }
+  tb.innerHTML = html;
+  updateStats();
 }
 
-function goPage(n) {
-  page = n;
-  render();
+function updateStats() {
+  const n = (k) => allRows.filter((r) => prodOf(r.code) === k).length;
+  const cy = n('cy'), rl = n('rl'), none = n(''), tst = n('test');
+  $('nCy').textContent = cy;
+  $('nRl').textContent = rl;
+  $('nNone').textContent = none;
+  $('nAll').textContent = allRows.length;
+  const usedCount = allRows.filter((r) => r.used && !r.revoked).length;
+  $('stat').textContent = '共 ' + allRows.length + ' 条 · 已用 ' + usedCount +
+    ' · 常用语 ' + cy + ' · 日历控件 ' + rl +
+    (none ? ' · 未标注 ' + none : '') + (tst ? ' · 测试码 ' + tst : '');
 }
 
-$('pFirst').onclick = () => goPage(1);
-$('pPrev').onclick = () => goPage(page - 1);
-$('pNext').onclick = () => goPage(page + 1);
-$('pLast').onclick = () => { const rows = filterRows(); goPage(Math.max(1, Math.ceil(rows.length / pageSize))); };
-
-$('pageSize').onchange = (e) => {
-  pageSize = Number(e.target.value) || 20;
-  page = 1;
-  render();
-};
-
-$('pJump').onchange = (e) => {
-  const n = Number(e.target.value);
-  if (n >= 1) goPage(n);
-};
-
-// 搜索与筛选：实时过滤，条件一变就回到第 1 页
-$('q').addEventListener('input', () => { setMsg('msgList', ''); page = 1; render(); });
-$('fstatus').addEventListener('change', () => { setMsg('msgList', ''); page = 1; render(); });
-$('btnClearq').onclick = () => {
-  $('q').value = '';
-  $('fstatus').value = '';
+// ---------- 页签 ----------
+$('tabs').addEventListener('click', (ev) => {
+  const b = ev.target.closest('button[data-tab]');
+  if (!b) return;
+  tab = b.dataset.tab;
+  document.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('on', x === b));
   setMsg('msgList', '');
-  page = 1;
   render();
-  $('q').focus();
-};
+});
 
+// ---------- 行内产品选择 ----------
+$('tbody').addEventListener('change', (ev) => {
+  const sel = ev.target.closest('select[data-prod-code]');
+  if (!sel) return;
+  const code = sel.dataset.prodCode;
+  const v = sel.value;
+  if (v) prodMap[code] = v; else delete prodMap[code];
+  saveMap();
+  render();
+});
+
+// ---------- 行内操作 ----------
 $('tbody').addEventListener('click', async (ev) => {
-  const btn = ev.target.closest('button');
+  const bulk = ev.target.closest('button[data-bulk]');
+  if (bulk) {
+    const p = bulk.dataset.bulk;
+    const targets = allRows.filter((r) => !prodOf(r.code));
+    if (!targets.length) return setMsg('msgList', '没有未标注的码了', false, true);
+    if (!confirm('把 ' + targets.length + ' 个未标注的码都标为「' + PROD_NAME[p] + '」？')) return;
+    targets.forEach((r) => { prodMap[r.code] = p; });
+    saveMap();
+    render();
+    setMsg('msgList', '已把 ' + targets.length + ' 条标为「' + PROD_NAME[p] + '」', false, true);
+    return;
+  }
+
+  const btn = ev.target.closest('button[data-act]');
   if (!btn) return;
   const code = btn.dataset.code;
   const act = btn.dataset.act;
 
   if (act === 'copy') {
-    try { await navigator.clipboard.writeText(code); setMsg('msgList', '已复制 ' + code, false, true); } catch (e) { setMsg('msgList', '复制失败', true); }
+    try { await navigator.clipboard.writeText(code); setMsg('msgList', '已复制 ' + code, false, true); }
+    catch (e) { setMsg('msgList', '复制失败', true); }
     return;
   }
 
   if (act === 'revoke') {
     const on = btn.dataset.on === '1';
-    if (!confirm(on ? `停用 ${code}？客户下次联网即失效` : `恢复 ${code}？`)) return;
-    try { await api('revoke', { code, disabled: on }); setMsg('msgList', on ? '已停用' : '已启用', false, true); refresh(); }
-    catch (e) { setMsg('msgList', e.message, true); }
+    if (!confirm(on ? ('停用 ' + code + '？客户下次联网即失效') : ('恢复 ' + code + '？'))) return;
+    try {
+      await api('revoke', { code: code, disabled: on });
+      setMsg('msgList', on ? '已停用' : '已启用', false, true);
+      refresh();
+    } catch (e) { setMsg('msgList', e.message, true); }
     return;
   }
 
   if (act === 'reset') {
-    if (!confirm(`清除 ${code} 的绑定？\n清除后客户可在新电脑上用原码激活，剩余时长不损失`)) return;
+    if (!confirm('清除 ' + code + ' 的绑定？\n清除后客户可在新电脑上用原码激活，剩余时长不损失')) return;
     try {
-      const r = await api('reset', { code });
-      const left = typeof r.carry === 'number' ? `（保留 ${Math.round(r.carry / 86400)} 天）` : '';
+      const r = await api('reset', { code: code });
+      const left = (typeof r.carry === 'number' && r.carry > 0) ? ('（保留 ' + Math.round(r.carry / 86400) + ' 天）') : '';
       setMsg('msgList', '已清除绑定' + left, false, true);
       refresh();
     } catch (e) { setMsg('msgList', e.message, true); }
   }
 });
 
-// 初始化
+// ---------- 搜索 / 批量 / 备份 ----------
+$('q').addEventListener('input', () => { setMsg('msgList', ''); render(); });
+$('fstatus').addEventListener('change', () => { setMsg('msgList', ''); render(); });
+
+$('btnClearq').onclick = () => {
+  $('q').value = '';
+  $('fstatus').value = '';
+  setMsg('msgList', '');
+  render();
+  $('q').focus();
+};
+
+$('btnBulkMark').onclick = () => {
+  const p = $('bulkProd').value;
+  const targets = allRows.filter((r) => !prodOf(r.code));
+  if (!targets.length) return setMsg('msgList', '没有未标注的码了', false, true);
+  if (!confirm('把 ' + targets.length + ' 个未标注的码都标为「' + PROD_NAME[p] + '」？')) return;
+  targets.forEach((r) => { prodMap[r.code] = p; });
+  saveMap();
+  render();
+  setMsg('msgList', '已标注 ' + targets.length + ' 条为「' + PROD_NAME[p] + '」', false, true);
+};
+
+$('btnExportMap').onclick = () => {
+  const data = { exported_at: new Date().toISOString(), map: prodMap };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  const d = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  a.href = URL.createObjectURL(blob);
+  a.download = '授权码产品对照-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  setMsg('msgList', '已导出备份，换电脑或换浏览器时用「导入备份」恢复', false, true);
+};
+
+$('btnImportMap').onclick = () => $('fileMap').click();
+
+$('fileMap').onchange = (ev) => {
+  const f = ev.target.files && ev.target.files[0];
+  if (!f) return;
+  const fr = new FileReader();
+  fr.onload = () => {
+    try {
+      const obj = JSON.parse(String(fr.result));
+      const m = (obj && obj.map) ? obj.map : obj;
+      let n = 0;
+      Object.keys(m || {}).forEach((k) => {
+        const v = m[k];
+        if (v === 'cy' || v === 'rl' || v === 'test') { prodMap[k] = v; n++; }
+      });
+      saveMap();
+      render();
+      setMsg('msgList', '已导入 ' + n + ' 条产品对照', false, true);
+    } catch (e) {
+      setMsg('msgList', '导入失败：文件不是有效的对照备份', true);
+    }
+  };
+  fr.readAsText(f);
+  ev.target.value = '';
+};
+
+// ---------- 初始化 ----------
+loadMap();
+genProd = localStorage.getItem('lic_gen_prod') || 'cy';
+document.querySelectorAll('#genProds button').forEach((b) => b.classList.toggle('on', b.dataset.prod === genProd));
+
 $('url').value = localStorage.getItem('lic_url') || 'https://1306881373-cbqwveoqb5.ap-guangzhou.tencentscf.com/functions/v1/license';
 $('pwd').value = sessionStorage.getItem('lic_pwd') || '';
 if ($('url').value && $('pwd').value) $('btnLogin').click();

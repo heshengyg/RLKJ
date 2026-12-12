@@ -8,7 +8,7 @@
   :root{
     --ink:#111827; --sub:#6b7280; --line:#e6e8ec; --blue:#2563eb; --blue-d:#1d4ed8;
     --card:#fff; --warn:#b42318; --ok:#0f7b3f;
-    --cy:#0b63c5; --rl:#5b46c9;
+    --cy:#0b63c5; --rl:#5b46c9; --bh:#0a7d4f; --rn:#b45309;
   }
   *{box-sizing:border-box}
   body{
@@ -74,9 +74,13 @@
   .tabs button[data-tab=""].on{border-color:var(--blue);background:#eff6ff;color:var(--blue)}
   .tabs button[data-tab="cy"].on{border-color:#bcdcfb;background:#eff7ff;color:var(--cy)}
   .tabs button[data-tab="rl"].on{border-color:#d7cefb;background:#f6f3ff;color:var(--rl)}
+  .tabs button[data-tab="bh"].on{border-color:#cdebd9;background:#f0faf4;color:var(--bh)}
+  .tabs button[data-tab="rn"].on{border-color:#fed7ba;background:#fff7ed;color:var(--rn)}
   .tabs button[data-tab="none"].on{border-color:#d5dae2;background:#f5f6f8;color:#3f4855}
   .tabs button[data-tab="cy"].on .n{background:#d8ecff;color:var(--cy)}
   .tabs button[data-tab="rl"].on .n{background:#e4dcff;color:var(--rl)}
+  .tabs button[data-tab="bh"].on .n{background:#d9f2e4;color:var(--bh)}
+  .tabs button[data-tab="rn"].on .n{background:#ffe8d5;color:var(--rn)}
 
   .searchbar{
     display:flex;gap:10px;align-items:center;flex-wrap:wrap;
@@ -121,6 +125,7 @@
   tr.grouphead.cy td{background:#eef7ff;color:var(--cy);border-top-color:#cfe6fc}
   tr.grouphead.rl td{background:#f6f3ff;color:var(--rl);border-top-color:#ddd5fb}
   tr.grouphead.bh td{background:#f0faf4;color:#0a7d4f;border-top-color:#cdebd9}
+  tr.grouphead.rn td{background:#fff7ed;color:#b45309;border-top-color:#fed7ba}
   tr.grouphead.none td{background:#fafbfc;color:#5b6472;border-top-color:#e6e8ec}
   tr.grouphead .gbtn{margin-left:8px}
   tr.grouphead .gnote{font-weight:400;font-size:12px;color:#8a93a0;margin-left:8px}
@@ -133,6 +138,7 @@
   select.minisel.cy{color:var(--cy);border-color:#cfe4fa;background:#f6fbff}
   select.minisel.rl{color:var(--rl);border-color:#ded8fb;background:#faf8ff}
   select.minisel.bh{color:#0a7d4f;border-color:#cdebd9;background:#f2fbf6}
+  select.minisel.rn{color:#b45309;border-color:#fed7ba;background:#fffaf5}
   select.minisel.test{color:#8a93a0;border-color:#e2e5ea;background:#fafbfc}
 
   .msg{margin-top:10px;font-size:12.5px;color:var(--sub);min-height:18px}
@@ -178,12 +184,13 @@
     <div class="card-title"><span class="dot"></span>生成激活码</div>
 
     <div class="row" style="margin-top:2px">
-      <div class="fixed" style="flex:0 0 250px">
+      <div class="fixed" style="flex:0 0 330px">
         <label style="margin-top:0">这批码属于哪个产品</label>
         <div class="prods" id="genProds">
           <button data-prod="cy" class="on">常用语</button>
           <button data-prod="rl">日历控件</button>
           <button data-prod="bh">表合表分</button>
+          <button data-prod="rn">改名小助手</button>
         </div>
       </div>
       <div class="fixed" style="flex:1 1 340px">
@@ -230,6 +237,7 @@
       <button data-tab="cy">常用语<span class="n" id="nCy">0</span></button>
       <button data-tab="rl">日历控件<span class="n" id="nRl">0</span></button>
       <button data-tab="bh">表合表分<span class="n" id="nBh">0</span></button>
+      <button data-tab="rn">改名小助手<span class="n" id="nRn">0</span></button>
       <button data-tab="none">未标注<span class="n" id="nNone">0</span></button>
     </div>
 
@@ -251,6 +259,7 @@
         <option value="cy">常用语</option>
         <option value="rl">日历控件</option>
         <option value="bh">表合表分</option>
+        <option value="rn">改名小助手</option>
       </select>
       <button class="mini" id="btnBulkMark">标注</button>
       <button class="mini" id="btnExportMap">导出备份</button>
@@ -282,7 +291,7 @@ let tab = '';
 
 // ---------- 产品对照表 ----------
 const MAP_KEY = 'lic_product_map';
-const PROD_NAME = { cy: '常用语', rl: '日历控件', bh: '表合表分', test: '测试码' };
+const PROD_NAME = { cy: '常用语', rl: '日历控件', bh: '表合表分', rn: '改名小助手', test: '测试码' };
 
 // 内置默认归属：老码全部归日历控件，本机常用语码归常用语，测试残留单列
 const DEFAULT_MAP = {
@@ -298,6 +307,7 @@ const DEFAULT_MAP = {
 };
 
 let prodMap = {};
+let serverProds = {};   // 服务端 licenses.prod，码的归属以这里为准
 
 function loadMap() {
   try { prodMap = JSON.parse(localStorage.getItem(MAP_KEY) || '{}') || {}; }
@@ -316,9 +326,22 @@ function updateMapCount() {
   if (bi) bi.textContent = Object.keys(DEFAULT_MAP).length;
 }
 function prodOf(code) {
-  let p = prodMap[code];
+  let p = serverProds[code];                    // 服务端记的归属最权威
+  if (!p) p = prodMap[code];
   if (p === undefined || p === null || p === '') p = DEFAULT_MAP[code];
-  return (p === 'cy' || p === 'rl' || p === 'bh' || p === 'test') ? p : '';
+  return (p === 'cy' || p === 'rl' || p === 'bh' || p === 'rn' || p === 'test') ? p : '';
+}
+
+// 改归属：优先写服务端（licenses.prod），服务端没反应再退回本机记录
+async function setProd(code, p) {
+  try {
+    await api('setprod', { code: code, prod: p || '' });
+    if (p) serverProds[code] = p; else delete serverProds[code];
+  } catch (e) {
+    setMsg('msgList', '服务端没记上（' + e.message + '），先记在本机这份备份里', true);
+  }
+  if (p) prodMap[code] = p; else delete prodMap[code];
+  saveMap();
 }
 
 // ---------- 通用 ----------
@@ -383,7 +406,7 @@ document.querySelectorAll('.types button').forEach((btn) => {
     const count = Math.max(1, Math.min(50, Number($('count').value) || 1));
     setMsg('msgGen', '生成中…');
     try {
-      const r = await api('gen', { type: Number(type), count: count });
+      const r = await api('gen', { type: Number(type), count: count, prod: genProd });
       lastCodes = r.list || [];
       lastCodes.forEach((c) => { prodMap[c] = genProd; });
       saveMap();
@@ -430,6 +453,8 @@ async function refresh() {
   try {
     const r = await api('list', { limit: 500 });
     allRows = (r.rows || []).slice();
+    serverProds = {};
+    allRows.forEach((x) => { if (x.prod) serverProds[x.code] = x.prod; });
     // 创建时间倒序：最新建的排最上面
     allRows.sort((a, b) => timeOf(b.created_at) - timeOf(a.created_at));
     render();
@@ -488,6 +513,7 @@ function rowHtml(r) {
       '<option value="cy"' + (p === 'cy' ? ' selected' : '') + '>常用语</option>' +
       '<option value="rl"' + (p === 'rl' ? ' selected' : '') + '>日历控件</option>' +
       '<option value="bh"' + (p === 'bh' ? ' selected' : '') + '>表合表分</option>' +
+      '<option value="rn"' + (p === 'rn' ? ' selected' : '') + '>改名小助手</option>' +
       '<option value="test"' + (p === 'test' ? ' selected' : '') + '>测试码</option>' +
     '</select></td>' +
     '<td>' + periodCell + '</td>' +
@@ -528,7 +554,7 @@ function render() {
 
   let html = '';
   if (tab) {
-    const titles = { cy: '常用语', rl: '日历控件', bh: '表合表分', none: '未标注' };
+    const titles = { cy: '常用语', rl: '日历控件', bh: '表合表分', rn: '改名小助手', none: '未标注' };
     html += groupHead(tab === 'none' ? '' : tab, titles[tab] || '', rows);
     html += rows.map(rowHtml).join('');
   } else {
@@ -536,6 +562,7 @@ function render() {
       { key: 'cy', cls: 'cy', title: '常用语' },
       { key: 'rl', cls: 'rl', title: '日历控件' },
       { key: 'bh', cls: 'bh', title: '表合表分' },
+      { key: 'rn', cls: 'rn', title: '改名小助手' },
       { key: '', cls: 'none', title: '未标注' },
       { key: 'test', cls: 'none', title: '测试码（作废）' }
     ];
@@ -557,6 +584,7 @@ function render() {
         extra = '<button class="mini gbtn" data-bulk="cy">全部标为常用语</button>' +
                 '<button class="mini gbtn" data-bulk="rl">全部标为日历控件</button>' +
                 '<button class="mini gbtn" data-bulk="bh">全部标为表合表分</button>' +
+                '<button class="mini gbtn" data-bulk="rn">全部标为改名小助手</button>' +
                 '<span class="gnote">这些码还没归到产品，标一次以后就分开了</span>';
       }
       html += groupHead(g.cls, g.title, list, extra);
@@ -569,15 +597,16 @@ function render() {
 
 function updateStats() {
   const n = (k) => allRows.filter((r) => prodOf(r.code) === k).length;
-  const cy = n('cy'), rl = n('rl'), bh = n('bh'), none = n(''), tst = n('test');
+  const cy = n('cy'), rl = n('rl'), bh = n('bh'), rn = n('rn'), none = n(''), tst = n('test');
   $('nCy').textContent = cy;
   $('nRl').textContent = rl;
   if ($('nBh')) $('nBh').textContent = bh;
+  if ($('nRn')) $('nRn').textContent = rn;
   $('nNone').textContent = none;
   $('nAll').textContent = allRows.length;
   const usedCount = allRows.filter((r) => r.used && !r.revoked).length;
   $('stat').textContent = '共 ' + allRows.length + ' 条 · 已用 ' + usedCount +
-    ' · 常用语 ' + cy + ' · 日历控件 ' + rl + ' · 表合表分 ' + bh +
+    ' · 常用语 ' + cy + ' · 日历控件 ' + rl + ' · 表合表分 ' + bh + ' · 改名小助手 ' + rn +
     (none ? ' · 未标注 ' + none : '') + (tst ? ' · 测试码 ' + tst : '');
 }
 
@@ -592,13 +621,14 @@ $('tabs').addEventListener('click', (ev) => {
 });
 
 // ---------- 行内产品选择 ----------
-$('tbody').addEventListener('change', (ev) => {
+$('tbody').addEventListener('change', async (ev) => {
   const sel = ev.target.closest('select[data-prod-code]');
   if (!sel) return;
   const code = sel.dataset.prodCode;
   const v = sel.value;
-  if (v) prodMap[code] = v; else delete prodMap[code];
-  saveMap();
+  setMsg('msgList', '正在记到服务器…');
+  await setProd(code, v);
+  setMsg('msgList', v ? ('已改为「' + PROD_NAME[v] + '」') : '已清空归属', false, true);
   render();
 });
 
@@ -610,8 +640,8 @@ $('tbody').addEventListener('click', async (ev) => {
     const targets = allRows.filter((r) => !prodOf(r.code));
     if (!targets.length) return setMsg('msgList', '没有未标注的码了', false, true);
     if (!confirm('把 ' + targets.length + ' 个未标注的码都标为「' + PROD_NAME[p] + '」？')) return;
-    targets.forEach((r) => { prodMap[r.code] = p; });
-    saveMap();
+    setMsg('msgList', '正在标注 ' + targets.length + ' 条…');
+    for (const r of targets) { await setProd(r.code, p); }
     render();
     setMsg('msgList', '已把 ' + targets.length + ' 条标为「' + PROD_NAME[p] + '」', false, true);
     return;
@@ -662,13 +692,13 @@ $('btnClearq').onclick = () => {
   $('q').focus();
 };
 
-$('btnBulkMark').onclick = () => {
+$('btnBulkMark').onclick = async () => {
   const p = $('bulkProd').value;
   const targets = allRows.filter((r) => !prodOf(r.code));
   if (!targets.length) return setMsg('msgList', '没有未标注的码了', false, true);
   if (!confirm('把 ' + targets.length + ' 个未标注的码都标为「' + PROD_NAME[p] + '」？')) return;
-  targets.forEach((r) => { prodMap[r.code] = p; });
-  saveMap();
+  setMsg('msgList', '正在标注 ' + targets.length + ' 条…');
+  for (const r of targets) { await setProd(r.code, p); }
   render();
   setMsg('msgList', '已标注 ' + targets.length + ' 条为「' + PROD_NAME[p] + '」', false, true);
 };
@@ -699,7 +729,7 @@ $('fileMap').onchange = (ev) => {
       let n = 0;
       Object.keys(m || {}).forEach((k) => {
         const v = m[k];
-        if (v === 'cy' || v === 'rl' || v === 'bh' || v === 'test') { prodMap[k] = v; n++; }
+        if (v === 'cy' || v === 'rl' || v === 'bh' || v === 'rn' || v === 'test') { prodMap[k] = v; n++; }
       });
       saveMap();
       render();
